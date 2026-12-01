@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CustomItems/CustomItems.csproj" />
+  <Project Path="SimpleCustomItems/SimpleCustomItems.csproj" />
+</Solution>
