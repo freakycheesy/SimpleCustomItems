@@ -10,7 +10,7 @@ namespace SimpleCustomItems
     public class Plugin : BaseUnityPlugin
     {
         internal static new ManualLogSource Logger;
-
+        public static bool disableSimpleCustomItemsGUI = false;
         private void Awake()
         {
             // Plugin startup logic
@@ -22,24 +22,32 @@ namespace SimpleCustomItems
             if (!Directory.Exists(path))
             {
                 Directory.CreateDirectory(path);
-                return;
             }
 
-            CustomItemManager.LoadPacksInDirectory(path);
+            var packs = CustomItemManager.LoadPacksInDirectory(path);
         }
         void Update()
         {
-            if (Input.GetKey(KeyCode.LeftShift) && Input.GetKeyDown(KeyCode.Q))
+            if (disableSimpleCustomItemsGUI)
             {
-                isSpawnMenuOpen = !isSpawnMenuOpen;
+                isSpawnMenuOpen = false;
             }
+            else
+            {
+                if (Input.GetKey(KeyCode.LeftShift) && Input.GetKeyDown(KeyCode.Q))
+                {
+                    isSpawnMenuOpen = !isSpawnMenuOpen;
+                }
+            }       
         }
         private bool isSpawnMenuOpen = false;
         private Vector2 scrollPosition = Vector2.zero;
         void OnGUI()
         {
+            if (disableSimpleCustomItemsGUI) return;
             if (!isSpawnMenuOpen) return;
-            scrollPosition = GUILayout.BeginScrollView(scrollPosition, true, true);
+            //scrollPosition = GUILayout.BeginScrollView(scrollPosition, true, true);
+            GUILayout.BeginHorizontal();
             foreach(var customItem in CustomItemManager.customItems)
             {
                 // Display custom items in the GUI
@@ -64,7 +72,8 @@ namespace SimpleCustomItems
                 GUILayout.Box($"Item ID: {customItem.Key}");
                 GUILayout.EndVertical();
             }
-            GUILayout.EndScrollView();
+            GUILayout.EndHorizontal();
+            //GUILayout.EndScrollView();
         }
     }
 }

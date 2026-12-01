@@ -1,5 +1,4 @@
 ﻿using HawkNetworking;
-using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -23,14 +22,15 @@ namespace SimpleCustomItems
 
             var jsonPath = $"{path}/data.json";
             var json = File.ReadAllText(jsonPath);
-            var data = JsonConvert.DeserializeObject<CustomItems.CustomItemPackData>(json);
+            var data = JsonUtility.FromJson<CustomItems.CustomItemPackData>(json);
 
             packName = data.name;
             packAuthor = data.author;
 
-            if (data.assemblyPath != null && data.assemblyPath != "")
+            if (!string.IsNullOrEmpty(data.assemblyPath))
             {
                 var assemblyPath = $"{path}/{data.assemblyPath}";
+                if (!File.Exists(assemblyPath)) return; 
                 assemblies.Add(Assembly.LoadFile(Path.GetFullPath(assemblyPath)));
             }
 
@@ -38,15 +38,18 @@ namespace SimpleCustomItems
             {
                 foreach (var assemblyPath in data.assemblyPaths)
                 {
+                    if (string.IsNullOrEmpty(data.assemblyPath)) continue;
                     var fullPath = $"{path}/{assemblyPath}";
+                    if (!File.Exists(assemblyPath)) return;
                     assemblies.Add(Assembly.LoadFile(fullPath));
                 }
             }
 
 
-            if (data.assetPath != null && data.assetPath != "")
+            if (!string.IsNullOrEmpty(data.assetPath))
             {
                 var assetPath = $"{path}/{data.assetPath}";
+                if (!File.Exists(assetPath)) return;
                 var bundle = AssetBundle.LoadFromFile(assetPath);
                 assetBundles.Add(bundle);
 
@@ -69,6 +72,7 @@ namespace SimpleCustomItems
             {
                 foreach (var assetPath in data.assetPaths)
                 {
+                    if (string.IsNullOrEmpty(assetPath)) continue;
                     var fullPath = $"{path}/{assetPath}";
                     var bundle = AssetBundle.LoadFromFile(fullPath);
                     assetBundles.Add(bundle);
@@ -80,6 +84,11 @@ namespace SimpleCustomItems
                             var customItem = new CustomItemRef(this, item);
                             items.Add(customItem.id, customItem);
                         }
+                    }
+                    foreach (var item in bundle.LoadAllAssets<CustomItems.Unity.CustomItem>())
+                    {
+                        var customItem = new CustomItemRef(this, item);
+                        items.Add(customItem.id, customItem);
                     }
                 }
             }

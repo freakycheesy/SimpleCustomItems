@@ -13,30 +13,51 @@ namespace SimpleCustomItems
         {
             var subdirectories = Directory.GetDirectories(directoryPath);
             CustomItemPack[] packs = new CustomItemPack[subdirectories.Length];
-            int i = 0;
-            foreach (var subdirectory in subdirectories)
+            for (int i = 0; i < subdirectories.Length; i++)
             {
-                var pack = new CustomItemPack(subdirectory);
-                customItemPacks.Add(pack.id, pack);
-                foreach (var item in pack.items)
+                try
                 {
-                    customItems.Add(item.Key, item.Value);
+                    var pack = LoadPackInDirectory(subdirectories[i]);
+                    packs.SetValue(pack, i);
                 }
-                packs.SetValue(pack, i);
-                i++;
+                catch (Exception ex)
+                {
+                    Debug.LogError($"Error loading Custom Item Pack at \"{subdirectories[i]}\": {ex}");
+                }
             }
             return packs;
         }
 
         public static CustomItemPack LoadPackInDirectory(string directoryPath)
         {
-            var pack = new CustomItemPack(directoryPath);
-            customItemPacks.Add(pack.id, pack);
-            foreach (var item in pack.items)
+            try
             {
-                customItems.Add(item.Key, item.Value);
+                var pack = new CustomItemPack(directoryPath);
+                customItemPacks.Add(pack.id, pack);
+                foreach (var item in pack.items)
+                {
+                    customItems.Add(item.Key, item.Value);
+                }
+                Plugin.Logger.LogInfo($"Loaded custom item pack: {pack.packName} by {pack.packAuthor}");
+                foreach (var item in pack.items)
+                {
+                    Plugin.Logger.LogInfo($"Loaded custom item: {item.Value.itemName} with ID: {item.Key} from {pack.packName} by {pack.packAuthor}");
+                }
+                foreach (var assembly in pack.assemblies)
+                {
+                    Plugin.Logger.LogInfo($"Loaded assembly: {assembly.FullName} from {pack.packName} by {pack.packAuthor}");
+                }
+                foreach (var assetBundle in pack.assetBundles)
+                {
+                    Plugin.Logger.LogInfo($"Loaded asset bundle: {assetBundle.name} from {pack.packName} by {pack.packAuthor}");
+                }
+                return pack;
             }
-            return pack;
+            catch (Exception ex)
+            {
+                Debug.LogError($"Error loading Custom Item Pack at \"{directoryPath}\": {ex}");
+                return null;
+            }
         }
 
         public static void SpawnCustomItem(string itemId, Vector3 pos, Quaternion rot, Action<GameObject> onDone = null)
